@@ -1,6 +1,6 @@
 # History Transformer training — Sergey Burik
 
-Training notebooks prepared with Codex assistance for Avito ML Cup 2026. Start with **[the streaming multi-GPU notebook](transformer_history_3x3_multigpu_streaming.ipynb)**. The other files preserve implementation steps, not four independently evaluated models.
+Start with **[the streaming multi-GPU notebook](transformer_history_3x3_multigpu_streaming.ipynb)**. The other files preserve implementation steps, not four independently evaluated models.
 
 | Notebook | Purpose and status |
 |---|---|
