@@ -24,7 +24,7 @@ The team's submitted ensemble combined CatBoost YetiRank, a history Transformer 
 
 ### Sergey Burik
 
-- Contributed the standalone baseline adaptation and the history Transformer training implementation: three history layers, candidate-to-history cross-attention and three candidate layers, with BCE plus pairwise loss. Notebooks were prepared with Codex assistance. [Training notebooks](notebooks/Sergey_Burik/README.md)
+- Contributed the standalone baseline adaptation and the history Transformer training implementation: three history layers, candidate-to-history cross-attention and three candidate layers, with BCE plus pairwise loss. [Training notebooks](notebooks/Sergey_Burik/README.md)
 - Ran subset experiments on two T4 GPUs with 315,120 training feeds and 5,000 validation feeds. The best reported checkpoint among six logged epochs was epoch 4: **NDCG 0.359911**, **NDCG@10 0.227813**, **NDCG@30 0.297562**. These are subset-validation results, distinct from Igor Isaev's full-validation scoring and ensemble evaluation.
 - Added automatic multi-GPU support and replaced full-table loading after a RAM failure with streaming Parquet preparation and incremental submission writing. [Streaming training notebook](notebooks/Sergey_Burik/transformer_history_3x3_multigpu_streaming.ipynb)
 
