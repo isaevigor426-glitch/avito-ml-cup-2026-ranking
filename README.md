@@ -71,4 +71,4 @@ To see what improved ranking quality, start with the [feature ablation on 100k t
 | Which users benefited from history? | [Results by history length and category composition](notebooks/Isaev_Igor/history_segment_analysis.ipynb) |
 | Expanding the training set to 200k feeds | [Subset and feature preparation](notebooks/Isaev_Igor/training_subset_200k_preparation.ipynb) |
 
-The Igor Isaev notebooks preserve their saved Colab outputs. Sergey Burik’s training notebooks are source versions with a separate summary of user-reported Kaggle metrics; they do not contain saved execution outputs. Earlier runs and experiment recipes are in the [notebook archive](notebooks/Isaev_Igor/archive/). Rerunning the experiments requires the competition data or the cached predictions and checkpoints used by the relevant notebook.
+The Igor Isaev notebooks preserve their saved Colab outputs. Sergey Burik’s training notebooks are source versions with a separate summary of user-reported Kaggle metrics; they do not contain saved execution outputs. Rerunning the experiments requires the competition data or the cached predictions and checkpoints used by the relevant notebook.
