@@ -1,0 +1,41 @@
+{
+  "data": "/content/competition",
+  "mode": "grid",
+  "selection_metric": "ndcg30",
+  "base_params": {
+    "boosting_type": "Plain",
+    "max_ctr_complexity": 1,
+    "task_type": "GPU",
+    "eval_metric": "NDCG:top=30;type=Base",
+    "gpu_ram_part": 0.8,
+    "learning_rate": 0.4,
+    "random_state": 666,
+    "l2_leaf_reg": 5,
+    "nan_mode": "Min",
+    "allow_writing_files": false,
+    "thread_count": 8,
+    "devices": "0",
+    "loss_function": "Logloss",
+    "iterations": 1000
+  },
+  "dataset": {
+    "train_candidates": 3896275,
+    "val_candidates": 962187,
+    "train_positive_rate": 0.02205337148943542,
+    "train_feeds_limit": 50000,
+    "val_feeds_limit": 10000,
+    "train_feeds": 50000,
+    "val_feeds": 10000
+  },
+  "features": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "embedding_dot",
+    "embedding_cosine",
+    "embedding_missing",
+    "category_id"
+  ]
+}

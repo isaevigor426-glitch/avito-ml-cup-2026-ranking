@@ -39,6 +39,7 @@ The pointwise weight was selected on one half of the validation feeds and checke
 
 | Submitted approach | Public NDCG |
 |---|---:|
+| Pointwise CatBoost · 9 features, 50k training feeds | 0.336916 |
 | Tuned CatBoost, 10k training feeds | 0.343280 |
 | YetiRank with history features, 100k feeds | 0.351095 |
 | YetiRank with history and feed context, 100k feeds | 0.353074 |
@@ -52,3 +53,32 @@ The pointwise weight was selected on one half of the validation feeds and checke
 **Can a compressed history retain the signal?** The X-split ARGUS experiments kept 16 recent events and summarised older activity with eight history tokens. A later one-epoch fine-tuning run on 100,000 feeds took tuning-set NDCG from **0.325537 to 0.325252**. The experiment log records the checkpoint filename and evaluation details for this unsuccessful run.
 
 **When does history change a ranking?** The error analysis compared the same positive listings across models and grouped feeds by history length and category composition. In feed `1905730`, adding history moved the positive listing from **ninth to first**. A follow-up experiment restricted a candidate’s top-three historical similarity feature to events of type 1. In a separate 10k-feed run, this raised YetiRank NDCG from **0.358060 to 0.360057** (paired gain **+0.001997**, 95% interval **[0.000489, 0.003411]**). Its ensemble scored **0.363124**, below the 23-feature ensemble.
+
+## Early pointwise CatBoost baseline
+
+Andrew Pribytkov adapted the original nine-feature CatBoost ranker to binary
+`Logloss` with `CatBoostClassifier`. A grid search over 13 configurations on
+50,000 training feeds (3,896,275 candidates) and 10,000 validation feeds
+(962,187 candidates) selected depth 8, learning rate 0.15, L2 regularisation 3
+and 130 trees using early stopping on NDCG@30.
+
+| Pointwise base9 | NDCG | NDCG@10 | NDCG@30 |
+|---|---:|---:|---:|
+| Initial configuration | 0.345924 | 0.211424 | 0.281592 |
+| Selected configuration | 0.347386 | 0.212542 | 0.283863 |
+
+The standalone submission achieved **0.33691636124528657 public NDCG**
+(team-reported). These local results use a smaller validation subset, not the
+full 14,423-feed validation set, and are not directly comparable to the main
+100k-feature ablation above. The later context23 pointwise training and final
+blend are documented separately in Igor Isaev's notebooks.
+
+## Notebook guide
+
+| Workstream | Notebooks |
+|---|---|
+| CatBoost ranking, feature ablations, neural history experiments and final ensemble | [Igor Isaev](notebooks/Isaev_Igor/README.md) |
+| History Transformer and multi-GPU / streaming training | [Sergey Burik](notebooks/Sergey_Burik/README.md) |
+| Pointwise CatBoost base9 adaptation, grid search and standalone evaluation | [Andrew Pribytkov](notebooks/Andrew_Pribytkov/README.md) · [Executed notebook](notebooks/Andrew_Pribytkov/catboost_pointwise_base9_grid.ipynb) |
+
+See [AUTHORS.md](AUTHORS.md) for individual contributions.
