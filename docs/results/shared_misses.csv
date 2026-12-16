@@ -1,0 +1,5 @@
+feature,pairs,missed_positive,top10_negative
+Category share · last 16,3934,0.198252,0.550513
+Top-3 cosine similarity,3931,0.726490,0.895338
+Mean cosine · last 8,3931,0.495877,0.672130
+Exact item count · last 64,3966,0.000000,0.000000
