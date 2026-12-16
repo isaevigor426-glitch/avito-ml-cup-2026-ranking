@@ -1,0 +1,13 @@
+submission,model,public_ndcg
+1,Tuned YetiRank · 10k,0.34328019611561716
+2,Baseline Transformer · 10k,0.3221117203891473
+3,ARGUS · initial run,0.31700987344126275
+4,Pointwise Base9 · 50k,0.33691636124528657
+5,ARGUS · d64,0.3174491749376195
+6,YetiRank History15 · 10k,0.34826677309317716
+7,YetiRank History15 · 100k,0.35109517300874765
+8,YetiRank Context23 · 100k,0.3530744215973602
+9,Context23 + Transformer,0.3541347464632883
+10,Context23 + Transformer · per-feed z-score,0.3555109395836601
+11,YetiRank + Pointwise · 75/25,0.35428787069438755
+12,YetiRank + Transformer + Pointwise · 63/27/10,0.35625732991491404
