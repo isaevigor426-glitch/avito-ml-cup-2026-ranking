@@ -138,7 +138,7 @@ The repository includes 19 notebooks. Rebuilding the exact submission requires e
 | Contributor | Main contributions |
 |---|---|
 | [Igor Isaev](https://github.com/isaevigor426-glitch) | Feature engineering, YetiRank, neural history experiments, ARGUS, error analysis, statistical evaluation, ensemble construction and final submission |
-| Sergey Burik | History Transformer, cross-attention, pairwise training, multi-GPU support and streaming data processing |
+| [Sergey Burik](https://github.com/SergeyBurik) | History Transformer, cross-attention, pairwise training, multi-GPU support and streaming data processing |
 | [Andrew Pribytkov](https://github.com/AndrewPrib) | Pointwise CatBoost baseline, hyperparameter optimisation and standalone submission experiments |
 
 [Individual contributions](AUTHORS.md) · [Technical report](REPORT.md) · [Contribution guidelines](CONTRIBUTING.md)
