@@ -1,4 +1,4 @@
-"""Rebuild the README figures from the recorded results. Requires matplotlib and numpy."""
+"""Rebuild the README and report figures from the recorded results. Requires matplotlib and numpy."""
 import csv
 from pathlib import Path
 import numpy as np
@@ -217,13 +217,18 @@ def weights():
     key(a)
     save(f,'weights')
 
-def diagram(name,title,subtitle,boxes,arrows,h=4.5):
+def diagram(name,title,subtitle,boxes,arrows,h=4.5,arrow_labels=()):
     f,a=frame(title,subtitle,h,(.035,.04,.93,1-1.25/h),None)
     a.set_axis_off()
     a.set(xlim=(0,100),ylim=(0,100))
     for start,end in arrows:
         a.add_patch(FancyArrowPatch(start,end,arrowstyle='-|>',mutation_scale=15,
                                    linewidth=1.6,color='#7290AE',shrinkA=2,shrinkB=2))
+    for start_end, (label, colour) in zip(arrows, arrow_labels):
+        start, end = start_end
+        a.annotate(label, ((start[0]+end[0])/2, (start[1]+end[1])/2),
+                   xytext=(0, 7), textcoords='offset points', ha='center',
+                   va='bottom', color=colour, weight='bold', fontsize=12.3)
     for x,y,w,height,head,desc,c in boxes:
         a.add_patch(FancyBboxPatch((x-w/2,y-height/2),w,height,boxstyle='round,pad=0.1,rounding_size=1.35',
                     facecolor={ink:ink,blue:'#EDF4FF',teal:'#E3F7F1',purple:'#F3EFFC'}[c],
@@ -243,18 +248,113 @@ def diagrams():
         ], [((x,81.5),(x,73)) for x in (16,50,84)]+[((x,53),(x,44.5)) for x in (16,50,84)]+[((50,27.5),(50,18.5))],6.1)
     diagram('features','From 9 to 23 ranking features','Each step retains the previous features and adds a new source of information.',[
         (14.5,72,28,44,'Base9','Five attributes, category,\ntwo similarity scores and a\nmissing embedding flag',blue),
-        (50,72,28,44,'History15   ·   +6','Similarity to past listings,\ncategory share and item\noccurrences in up to 64 events',purple),
-        (85.5,72,28,44,'Context23   ·   +8','Seven within-feed ranks\nand the share of listings\nin the same category',teal),
+        (50,72,28,44,'History15','Similarity to past listings,\ncategory share and item\noccurrences in up to 64 events',purple),
+        (85.5,72,28,44,'Context23','Seven within-feed ranks\nand the share of listings\nin the same category',teal),
         (50,18,98,26,'Shared features for two CatBoost models','YetiRank learns the order within each feed. Pointwise CatBoost learns the binary target.',ink)
-        ],[((28.5,72),(36,72)),((64,72),(71.5,72)),((85.5,50),(85.5,31))],4.6)
+        ],[((28.5,72),(36,72)),((64,72),(71.5,72)),((85.5,50),(85.5,31))],4.6,
+        arrow_labels=[('+6', purple), ('+8', teal)])
     diagram('argus','X-split ARGUS history compression','The most recent events keep their individual representations. Older activity is summarised before attention.',[
-        (13,71,25,30,'Recent activity','16 individual events',blue),
+        (13,71,25,30,'Recent activity','Up to 16 events',blue),
         (13,27,25,30,'Older activity','8 learned tokens',purple),
         (46,49,26,34,'Combined history','Up to 24 positions',ink),
         (82,82,32,28,'Candidates','Listing embeddings',blue),
         (82,49,32,23,'Cross-attention','One query per candidate',teal),
         (82,15,32,23,'Scoring head','One score per listing',ink)
         ],[((25.5,71),(33,56)),((25.5,27),(33,42)),((59,49),(66,49)),((82,68),(82,60.5)),((82,37.5),(82,26.5))],5.05)
+
+
+def metric_curves():
+    ranks=np.arange(1,301)
+    discounts=1/np.log2(1+ranks)
+    f,a=frame('Moving a single relevant listing up the feed',
+              'Full-list NDCG with one positive. Equal distances on the horizontal axis represent equal rank ratios.',
+              4.9,(.104,.19,.845,.55))
+    a.set_xscale('log')
+    a.set(xlim=(.88,240), ylim=(.05,1.08))
+    a.set_xticks([1,2,5,10,20,50,100,200],['1','2','5','10','20','50','100','200'])
+    a.minorticks_off()
+    a.set_yticks([.2,.4,.6,.8,1])
+    a.set_xlabel('Rank of the relevant listing  (log scale)',labelpad=9)
+    a.plot(ranks[:200],discounts[:200],color=blue,lw=3)
+    for t in (1,2,5,10,20,50,100,200):
+        v=discounts[t-1]
+        a.scatter(t,v,s=80,c=blue,ec='white',zorder=3)
+        tag(a,t,v,f'{v:.3f}',blue,8,dx=24 if t==1 else 0)
+    save(f,'ndcg_rank')
+    f,a=frame('Expected NDCG under a random ordering',
+              'One positive per feed. Each curve is computed from the rank discounts, without simulation.',
+              5.2,(.09,.17,.86,.54))
+    for k,c,lab,ls in [(300,blue,'Full list','-'),(30,teal,'NDCG@30','--'),(10,purple,'NDCG@10',':')]:
+        avg=np.cumsum(discounts*(ranks<=k))/ranks
+        a.plot(ranks[4:],avg[4:],ls,color=c,lw=3,label=lab)
+    a.set(xlim=(0,300),ylim=(0,.61),xticks=[0,50,100,150,200,250,300])
+    a.set_xlabel('Candidates per feed',labelpad=8)
+    key(a)
+    save(f,'random_ndcg')
+
+
+def search_grid():
+    rows=data('yetirank_grid')
+    mat=np.array([[float(next(r['ndcg'] for r in rows if float(r['lr'])==lr and int(r['l2'])==reg))
+                   for reg in (1,5,20)] for lr in (.07,.15,.4)])
+    f,a=frame('YetiRank hyperparameter search',
+              'Full-validation NDCG across nine trials with 10,000 training feeds. Darker cells indicate higher scores.',
+              4.6,(.155,.21,.785,.51),None)
+    a.imshow(mat,cmap=LinearSegmentedColormap.from_list('trials',['#EDF5FC','#A1C5FA','#2258C5']),aspect='auto')
+    a.set_xticks(range(3),['1','5','20'])
+    a.set_yticks(range(3),['0.07','0.15','0.40'])
+    a.set_xlabel('L2 regularisation',labelpad=7)
+    a.set_ylabel('Learning rate',labelpad=12)
+    for z in (.5,1.5):
+        a.axhline(z,c='white',lw=3)
+        a.axvline(z,c='white',lw=3)
+    for (i,j),v in np.ndenumerate(mat):
+        a.text(j,i,f'{v:.6f}',weight='bold',va='center',ha='center',color='white' if v>=.3497 else ink)
+    save(f,'yetirank_grid')
+
+
+def losses():
+    rows=data('transformer')
+    f=plt.figure(figsize=(12,5.55),dpi=160)
+    f.text(.04,.925,'Epoch 4 maximised NDCG while losses kept falling',size=20,weight='bold',va='center')
+    f.text(.04,.845,'Six logged epochs on 315,120 training feeds and 5,000 validation feeds. Each panel has its own scale.',color=grey,size=12)
+    for j,(k,c,title) in enumerate([('train_loss',blue,'Training loss'),('val_logloss',purple,'Validation Logloss'),('ndcg',teal,'Validation NDCG')]):
+        a=f.add_axes([.095+.321*j,.185,.217,.495])
+        a.spines[:].set_visible(False)
+        a.tick_params(length=0,pad=6,labelsize=10)
+        a.grid(axis='y',color=grid)
+        x=col(rows,'epoch')
+        y=col(rows,k)
+        curve(a,x,y,c,title)
+        a.axvspan(3.75,4.25,color='#E6F3EF',zorder=0)
+        a.set_xticks(x)
+        a.set_xlabel('Epoch',labelpad=7,size=11)
+        a.set_title(title,pad=13,fontsize=12.4,color=c,weight='bold')
+        a.yaxis.set_major_locator(plt.MaxNLocator(5))
+        a.ticklabel_format(axis='y',useOffset=False)
+        a.margins(.08,.14)
+    save(f,'losses')
+
+
+def misses():
+    rows=data('shared_misses')[:3]
+    f,a=frame('How closely did the listings match recent history?',
+              'Missed positives compared with the mean for top-10 negatives in the same feed. Higher values indicate closer matches.',
+              4.95,(.298,.146,.645,.55),'x')
+    y=np.arange(3)[::-1]
+    a.set_yticks(y,[r['feature'] for r in rows],color=ink)
+    a.set(xlim=(0,1.01),ylim=(-.45,2.52))
+    low=col(rows,'missed_positive')
+    high=col(rows,'top10_negative')
+    a.hlines(y,low,high,lw=3,color='#BBD0E7')
+    for colr,v,lab,marker in [(purple,low,'Missed positive','o'),(blue,high,'Top-10 negatives','s')]:
+        a.scatter(v,y,s=112,c=colr,edgecolor='white',marker=marker,zorder=3,label=lab)
+        for t,value in zip(y,v):
+            tag(a,value,t,f'{value:.3f}',colr,10)
+    key(a)
+    save(f,'shared_misses')
+
+
 
 if __name__=='__main__':
     rows=data('validation')
@@ -269,3 +369,7 @@ if __name__=='__main__':
     training()
     weights()
     diagrams()
+    metric_curves()
+    search_grid()
+    losses()
+    misses()
